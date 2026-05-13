@@ -1,4 +1,61 @@
 {
-  "component": {},
+  "component": {
+    "button": {
+      "description": "## Description\n\nBouton d'action principal du Design System, disponible en 4 variantes, 3 tailles et 5 états. Toujours rendu comme un vrai élément `<button>`.\n\n## Spec\n\n- **Variantes** : `primary`, `secondary`, `ghost`, `danger`\n- **Tailles** : `sm` (padding 4/16px, font 14px), `md` (padding 8/16px, font 16px), `lg` (padding 8/24px, font 18px)\n- **États** : `default`, `hover`, `active`, `focus`, `disabled` — focus ring issu des tokens (`--button-focus-ring-*`), absent de Figma en tant que variante explicite\n- **Rayon** : `var(--button-radius, 8px)` uniforme sur toutes les tailles et variantes\n- **Ghost** : fond transparent, pas de padding horizontal défini dans Figma ; les tokens `--color-action-ghost-*` font référence\n- **Disabled** : attribut natif `disabled`, fond `--color-action-*-bg-disabled`, texte `--color-action-*-text-disabled`\n\n## Do & Don't\n\n**Do**\n- Utiliser `primary` pour l'action dominante d'une zone, une seule fois par écran\n- Toujours spécifier `type=\"button\"`, `type=\"submit\"` ou `type=\"reset\"` explicitement\n\n**Don't**\n- Ne pas utiliser un `<button>` pour la navigation : préférer un `<a>` quand une URL est attendue\n- Ne pas inventer de variante hors `primary`, `secondary`, `ghost`, `danger`\n\n## Code interactif (Live Editor)\n\n```jsx\nconst VARIANTS = ['primary', 'secondary', 'ghost', 'danger'];\nconst SIZES = ['sm', 'md', 'lg'];\nconst STATES = ['default', 'hover', 'active', 'focus', 'disabled'];\n\nconst colorVar = (variant, part, state, fallback) =>\n  `var(--color-action-${variant}-${part}-${state}, ${fallback})`;\n\nconst sizeVar = (size, part, fallback) =>\n  `var(--button-size-${size}-${part}, ${fallback})`;\n\nconst SIZE_FALLBACKS = {\n  sm: { paddingX: '16px', paddingY: '4px', fontSize: '14px', lineHeight: '17px', gap: '4px', minHeight: '25px' },\n  md: { paddingX: '16px', paddingY: '8px', fontSize: '16px', lineHeight: '19px', gap: '8px', minHeight: '35px' },\n  lg: { paddingX: '24px', paddingY: '8px', fontSize: '18px', lineHeight: '22px', gap: '8px', minHeight: '38px' },\n};\n\nconst COLOR_FALLBACKS = {\n  primary:   { bg: { default: '#368e35', hover: '#1D4ED8', active: '#1E40AF', focus: '#368e35', disabled: '#F3F4F6' }, text: { default: '#FFFFFF', hover: '#FFFFFF', active: '#FFFFFF', focus: '#FFFFFF', disabled: '#D1D5DB' }, border: { default: '#368e35', hover: '#1D4ED8', active: '#1E40AF', focus: '#368e35', disabled: '#F3F4F6' } },\n  secondary: { bg: { default: '#FFFFFF', hover: '#F9FAFB', active: '#F3F4F6', focus: '#FFFFFF', disabled: '#F9FAFB' }, text: { default: '#374151', hover: '#374151', active: '#374151', focus: '#374151', disabled: '#D1D5DB' }, border: { default: '#D1D5DB', hover: '#9CA3AF', active: '#9CA3AF', focus: '#D1D5DB', disabled: '#E5E7EB' } },\n  ghost:     { bg: { default: 'transparent', hover: '#F3F4F6', active: '#E5E7EB', focus: 'transparent', disabled: 'transparent' }, text: { default: '#374151', hover: '#1f2937', active: '#374151', focus: '#374151', disabled: '#D1D5DB' }, border: { default: 'transparent', hover: 'transparent', active: 'transparent', focus: 'transparent', disabled: 'transparent' } },\n  danger:    { bg: { default: '#DC2626', hover: '#B91C1C', active: '#991B1B', focus: '#DC2626', disabled: '#F3F4F6' }, text: { default: '#FFFFFF', hover: '#FFFFFF', active: '#FFFFFF', focus: '#FFFFFF', disabled: '#D1D5DB' }, border: { default: '#DC2626', hover: '#B91C1C', active: '#991B1B', focus: '#DC2626', disabled: '#F3F4F6' } },\n};\n\nfunction Button({ variant = 'primary', size = 'md', state = 'default', children = 'Button' }) {\n  const fb = SIZE_FALLBACKS[size];\n  const cfb = COLOR_FALLBACKS[variant];\n  const isDisabled = state === 'disabled';\n  const isFocus = state === 'focus';\n\n  const style = {\n    display: 'inline-flex',\n    alignItems: 'center',\n    justifyContent: 'center',\n    gap: sizeVar(size, 'gap', fb.gap),\n    minHeight: sizeVar(size, 'min-height', fb.minHeight),\n    padding: `${sizeVar(size, 'padding-y', fb.paddingY)} ${sizeVar(size, 'padding-x', fb.paddingX)}`,\n    fontSize: sizeVar(size, 'font-size', fb.fontSize),\n    lineHeight: sizeVar(size, 'line-height', fb.lineHeight),\n    fontFamily: `var(--button-font-family, Inter, sans-serif)`,\n    fontWeight: `var(--button-font-weight, 600)`,\n    borderRadius: `var(--button-radius, 8px)`,\n    borderWidth: `var(--button-border-width, 1px)`,\n    borderStyle: 'solid',\n    backgroundColor: colorVar(variant, 'bg', state, cfb.bg[state]),\n    color: colorVar(variant, 'text', state, cfb.text[state]),\n    borderColor: colorVar(variant, 'border', state, cfb.border[state]),\n    cursor: isDisabled ? 'not-allowed' : 'pointer',\n    outline: isFocus\n      ? `var(--button-focus-ring-width, 2px) solid var(--button-focus-ring-color, #368e35)`\n      : 'none',\n    outlineOffset: isFocus ? `var(--button-focus-ring-offset, 2px)` : undefined,\n    transition: `var(--button-transition, background 0.15s, border-color 0.15s, color 0.15s)`,\n    boxSizing: 'border-box',\n  };\n\n  return (\n    <button type=\"button\" disabled={isDisabled} style={style}>\n      {children}\n    </button>\n  );\n}\n\nfunction Demo() {\n  const cellStyle = {\n    display: 'flex',\n    flexDirection: 'column',\n    alignItems: 'center',\n    gap: '6px',\n  };\n  const labelStyle = {\n    fontSize: '10px',\n    color: '#6B7280',\n    fontFamily: 'Inter, sans-serif',\n    textAlign: 'center',\n    marginBottom: '2px',\n  };\n  const headerStyle = {\n    fontSize: '11px',\n    fontWeight: 700,\n    color: '#374151',\n    fontFamily: 'Inter, sans-serif',\n    textAlign: 'center',\n    padding: '0 4px',\n  };\n\n  return (\n    <div style={{ overflowX: 'auto', padding: '16px', background: '#F9FAFB', borderRadius: '8px' }}>\n      <table style={{ borderCollapse: 'separate', borderSpacing: '12px 8px' }}>\n        <thead>\n          <tr>\n            <th style={{ ...headerStyle, textAlign: 'left', minWidth: '80px' }}>variant</th>\n            {STATES.map(s => (\n              <th key={s} style={headerStyle}>{s}</th>\n            ))}\n          </tr>\n        </thead>\n        <tbody>\n          {VARIANTS.map(variant => (\n            <tr key={variant}>\n              <td style={{ ...headerStyle, textAlign: 'left', verticalAlign: 'middle' }}>{variant}</td>\n              {STATES.map(state => (\n                <td key={state} style={{ verticalAlign: 'top', background: variant === 'ghost' ? '#E5E7EB' : 'transparent', borderRadius: '6px', padding: '4px' }}>\n                  <div style={cellStyle}>\n                    {SIZES.map(size => (\n                      <div key={size} style={cellStyle}>\n                        <span style={labelStyle}>{size}</span>\n                        <Button variant={variant} size={size} state={state}>\n                          {variant === 'ghost' ? 'Ghost' : variant.charAt(0).toUpperCase() + variant.slice(1)}\n                        </Button>\n                      </div>\n                    ))}\n                  </div>\n                </td>\n              ))}\n            </tr>\n          ))}\n        </tbody>\n      </table>\n    </div>\n  );\n}\n\nrender(<Demo />);\n```",
+      "_meta": {
+        "workflowVersion": "ssot-v3",
+        "generatedAt": "2026-05-13T15:10:37.907Z",
+        "sourceHash": "fnv1a-21c0a27e",
+        "componentTokenHash": "fnv1a-4b72ad3f",
+        "referencedTokenHash": "fnv1a-57349606",
+        "referencedTokenPaths": [
+          "semantic.color.action.primary.bg.default",
+          "semantic.color.action.primary.bg.hover",
+          "semantic.color.action.primary.bg.active",
+          "semantic.color.action.primary.bg.disabled",
+          "semantic.color.action.primary.text.default",
+          "semantic.color.action.primary.text.disabled",
+          "semantic.color.action.primary.border.default",
+          "semantic.color.action.primary.border.hover",
+          "semantic.color.action.primary.border.disabled",
+          "semantic.color.action.secondary.bg.default",
+          "semantic.color.action.secondary.bg.hover",
+          "semantic.color.action.secondary.bg.active",
+          "semantic.color.action.secondary.bg.disabled",
+          "semantic.color.action.secondary.text.default",
+          "semantic.color.action.secondary.text.disabled",
+          "semantic.color.action.secondary.border.default",
+          "semantic.color.action.secondary.border.hover",
+          "semantic.color.action.secondary.border.disabled",
+          "semantic.color.action.ghost.bg.default",
+          "semantic.color.action.ghost.bg.hover",
+          "semantic.color.action.ghost.bg.active",
+          "semantic.color.action.ghost.bg.disabled",
+          "semantic.color.action.ghost.text.default",
+          "semantic.color.action.ghost.text.disabled",
+          "semantic.color.action.ghost.border.default",
+          "semantic.color.action.ghost.border.hover",
+          "semantic.color.action.ghost.border.disabled",
+          "semantic.color.action.danger.bg.default",
+          "semantic.color.action.danger.bg.hover",
+          "semantic.color.action.danger.bg.active",
+          "semantic.color.action.danger.bg.disabled",
+          "semantic.color.action.danger.text.default",
+          "semantic.color.action.danger.text.disabled",
+          "semantic.color.action.danger.border.default",
+          "semantic.color.action.danger.border.hover",
+          "semantic.color.action.danger.border.disabled"
+        ],
+        "figmaMatchedKey": "Button",
+        "figmaCachedAt": "2026-03-25T18:22:29Z",
+        "variableCssSource": "main:build/css/variables.css",
+        "notes": [
+          "legacy_doc",
+          "missing_meta",
+          "workflow_version_changed"
+        ]
+      }
+    }
+  },
   "typography": {}
 }
